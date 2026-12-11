@@ -839,6 +839,24 @@ img {
   margin-top: 18px;
 }
 
+.signature {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 30px;
+  color: var(--silver-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.signature-rule {
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: var(--maroon);
+  transform: translateY(-4px);
+}
+
 .about-panel {
   position: relative;
   padding: 30px 30px 26px;
@@ -1415,7 +1433,25 @@ noscript .reveal {
     gap: 48px;
   }
 
-  .about-panel {
+  .signature {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 30px;
+  color: var(--silver-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.signature-rule {
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: var(--maroon);
+  transform: translateY(-4px);
+}
+
+.about-panel {
     max-width: 680px;
   }
 
