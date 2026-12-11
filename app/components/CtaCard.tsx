@@ -9,7 +9,6 @@ type FormState = {
   email: string;
   channel: string;
   service: string;
-  volume: string;
   message: string;
   honeypot: string;
 };
@@ -19,7 +18,6 @@ const INITIAL: FormState = {
   email: "",
   channel: "",
   service: "",
-  volume: "",
   message: "",
   honeypot: "",
 };
@@ -132,16 +130,6 @@ export default function CtaCard() {
                       <option>Not sure yet</option>
                     </select>
                   </label>
-                  <label className="field">
-                    <span>Videos per month</span>
-                    <select name="volume" value={form.volume} onChange={update("volume")}>
-                      <option value="">Select volume</option>
-                      <option>Just one</option>
-                      <option>2 to 4</option>
-                      <option>5 to 10</option>
-                      <option>10+</option>
-                    </select>
-                  </label>
                 </div>
                 <label className="field">
                   <span>Tell me about the project</span>
@@ -151,11 +139,11 @@ export default function CtaCard() {
                   <button className="btn btn-primary" type="submit" disabled={status === "sending"}>
                     {status === "sending" ? "Sending…" : "Send inquiry"}
                   </button>
-                  <BookingLink className="btn btn-ghost" href="#book">
-                    Book a call
-                  </BookingLink>
                   <p>I reply to every inquiry personally, usually within a day.</p>
                 </div>
+                <BookingLink className="btn btn-outline btn-block" href="#book">
+                  Book a call instead
+                </BookingLink>
                 <p className="form-error" role="alert">{error}</p>
                 <div id="cf-turnstile" className="cf-turnstile" aria-hidden="true" />
                 <div className="form-honeypot" aria-hidden="true">
