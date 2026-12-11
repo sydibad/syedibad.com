@@ -905,7 +905,16 @@ img {
   border-top: 1px solid var(--line);
 }
 
-.pull-quote p {
+.pull-quote .quote-label {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pull-quote p:not(.quote-label) {
   color: var(--silver);
   font-size: clamp(18px, 1.7vw, 21px);
   line-height: 1.45;
