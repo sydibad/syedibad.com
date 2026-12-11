@@ -349,7 +349,8 @@ function createHero() {
       powerPreference: 'high-performance',
     });
   } catch (error) {
-    // no WebGL in this environment: the layout still works without the object
+    // no WebGL in this environment: keep a quiet frame instead of a blank area
+    host.classList.add('no-webgl');
     return null;
   }
 
