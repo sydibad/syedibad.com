@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const ITEMS = [
-  { value: 88, suffix: "%", label: "Average audience retained until the CTA" },
-  { value: 4.9, suffix: "★", label: "Fiverr rating across 30+ reviews", decimals: 1 },
-  { value: 100, suffix: "%", label: "Job Success Score on Upwork" },
+  { value: 88, suffix: "%", label: "Average audience retained until the CTA", brand: null },
+  { value: 4.9, suffix: "★", label: "Average rating across 30+ client reviews", brand: "Fiverr", decimals: 1 },
+  { value: 100, suffix: "%", label: "Job Success Score", brand: "Upwork" },
 ];
 
 export default function ProofBar() {
@@ -33,29 +33,27 @@ export default function ProofBar() {
 
   return (
     <section className="proof-bar" aria-label="Proof">
-      <div className="wrap proof-grid" ref={ref}>
-        {ITEMS.map((item) => (
-          <div className="proof-item" key={item.label}>
-            <div className="proof-number">
-              <span className="proof-value">
-                {active
-                  ? item.decimals
-                    ? item.value.toFixed(item.decimals)
-                    : item.value
-                  : item.decimals
-                    ? "0.0"
-                    : "0"}
-              </span>
-              <span className="proof-suffix">{item.suffix}</span>
+      <div className="wrap">
+        <div className="proof-grid" ref={ref}>
+          {ITEMS.map((item) => (
+            <div className="proof-item" key={item.label}>
+              <div className="proof-number">
+                <span className="proof-value">
+                  {active
+                    ? item.decimals
+                      ? item.value.toFixed(item.decimals)
+                      : item.value
+                    : item.decimals
+                      ? "0.0"
+                      : "0"}
+                </span>
+                <span className="proof-suffix">{item.suffix}</span>
+              </div>
+              <p className="proof-label">{item.label}</p>
+              {item.brand ? <span className="proof-brand"><span className="brand-mark">{item.brand[0]}</span>{item.brand}</span> : null}
             </div>
-            <p className="proof-label">{item.label}</p>
-          </div>
-        ))}
-      </div>
-      <div className="wrap proof-platforms">
-        <span>Fiverr</span>
-        <span className="proof-platform-rule" aria-hidden="true" />
-        <span>Upwork</span>
+          ))}
+        </div>
       </div>
     </section>
   );

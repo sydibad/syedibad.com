@@ -1,18 +1,18 @@
 import type { CSSProperties } from "react";
 import BookingLink from "./BookingLink";
-import RetentionGauge from "./RetentionGauge";
+import GlassKeywords from "./GlassKeywords";
 
 export default function Hero() {
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <p className="eyebrow reveal"><span className="mark" aria-hidden="true" />Video editor &amp; content strategist</p>
+          <p className="eyebrow">Video editor &amp; content strategist</p>
           <h1 id="hero-title" className="reveal" style={{ "--d": "80ms" } as CSSProperties}>
-            I edit videos <br />people watch <br />to the end.
+            I edit videos people watch to the end.
           </h1>
           <p className="hero-lede reveal" style={{ "--d": "160ms" } as CSSProperties}>
-            Most editors cut what you filmed. I work out what the viewer should feel at every second, then cut to that. On average, 88% of the audience is still watching when the call to action arrives.
+            Most editors cut what you filmed. I work out what the viewer should feel at every second, then cut to that — so the video keeps working long after the thumbnail has done its job.
           </p>
           <div className="hero-actions reveal" style={{ "--d": "240ms" } as CSSProperties}>
             <a className="btn btn-primary" href="#contact">Start a project</a>
@@ -21,11 +21,18 @@ export default function Hero() {
             </BookingLink>
           </div>
           <p className="hero-trust reveal" style={{ "--d": "320ms" } as CSSProperties}>
-            Edited for creators, personal brands and fast-growing businesses across YouTube, Instagram and TikTok.
+            Karachi, Pakistan · Working with creators and founders across YouTube, Instagram and TikTok.
           </p>
         </div>
-        <div className="hero-visual reveal" style={{ "--d": "420ms" } as CSSProperties}>
-          <RetentionGauge />
+        <div className="hero-figure reveal" style={{ "--d": "420ms" } as CSSProperties}>
+          <img
+            className="hero-portrait"
+            src="/portrait.png"
+            alt="Syed Ibad"
+            width={819}
+            height={907}
+          />
+          <GlassKeywords />
         </div>
       </div>
     </section>
