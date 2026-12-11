@@ -1,7 +1,8 @@
 /* ==========================================================================
    Reelity — personal landing page
-   Mist background (WebGL2) + page behaviour. No 3D scene: the page is
-   typographic, and the only rendered atmosphere is the shader behind it.
+   The Mist gradient from Reelity's sign-in page (WebGL2) + page behaviour.
+   No 3D scene: the page is typographic, and the only rendered atmosphere is
+   the shader behind it.
    ========================================================================== */
 
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,20 +10,19 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /* --------------------------------------------------------------------------
-   Mist — a full-viewport WebGL2 gradient field
+   Mist — the animated gradient from Reelity's sign-in page
    --------------------------------------------------------------------------
-   Two soft colour masses (pale silver upper right, deep plum lower left) are
-   blended through a drifting value-noise field, then multiplied by a radial
-   and vertical mask that fades the frame to black. A faint tiled grain layer
-   sits on top. The canvas is the only gradient on the page.
+   Ported from reelity-engine/src/components/reelity-mist-background.tsx (the
+   same WebGL2 Mist preset used on outbound.reelity.io). The shader blends a
+   black → white → black palette through a drifting, swirled value-noise
+   field, shaped into a soft horizontal band. A tiled grain layer and a
+   bottom black fade sit on top in CSS, matching the sign-in treatment.
    -------------------------------------------------------------------------- */
 
 const MIST_VERTEX = /* glsl */`
 #version 300 es
 in vec2 aPosition;
-out vec2 vUv;
 void main() {
-  vUv = aPosition * 0.5 + 0.5;
   gl_Position = vec4(aPosition, 0.0, 1.0);
 }
 `;
@@ -30,97 +30,94 @@ void main() {
 const MIST_FRAGMENT = /* glsl */`
 #version 300 es
 precision highp float;
+uniform float u_time;
+uniform float u_pixelRatio;
+uniform vec2 u_resolution;
+uniform float u_scale;
+uniform float u_rotation;
+uniform vec4 u_color1;
+uniform vec4 u_color2;
+uniform vec4 u_color3;
+uniform float u_proportion;
+uniform float u_softness;
+uniform float u_shape;
+uniform float u_shapeScale;
+uniform float u_distortion;
+uniform float u_swirl;
+uniform float u_swirlIterations;
+out vec4 fragColor;
+#define TWO_PI 6.28318530718
 
-in vec2 vUv;
-out vec4 outColor;
-
-uniform vec2  uRes;
-uniform float uTime;
-uniform vec2  uPointer;
-uniform sampler2D uNoise;
-
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+vec2 rotateUv(vec2 uv, float angle) {
+  return mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * uv;
 }
-
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  float a = hash(i);
-  float b = hash(i + vec2(1.0, 0.0));
-  float c = hash(i + vec2(0.0, 1.0));
-  float d = hash(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+float randomValue(vec2 st) {
+  return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
 }
-
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.5;
-  for (int i = 0; i < 4; i++) {
-    v += a * vnoise(p);
-    p = p * 2.03 + vec2(17.1, 9.2);
-    a *= 0.5;
-  }
-  return v;
+float noiseValue(vec2 st) {
+  vec2 cell = floor(st);
+  vec2 f = fract(st);
+  vec2 blend = f * f * (3.0 - 2.0 * f);
+  float a = randomValue(cell);
+  float b = randomValue(cell + vec2(1.0, 0.0));
+  float c = randomValue(cell + vec2(0.0, 1.0));
+  float d = randomValue(cell + vec2(1.0, 1.0));
+  return mix(mix(a, b, blend.x), mix(c, d, blend.x), blend.y);
 }
-
+vec4 blendColors(vec4 c1, vec4 c2, vec4 c3, float mixer, float edgeWidth, float edgeBlur) {
+  vec3 color1 = c1.rgb * c1.a;
+  vec3 color2 = c2.rgb * c2.a;
+  vec3 color3 = c3.rgb * c3.a;
+  float r1 = smoothstep(0.0 + 0.35 * edgeWidth, 0.7 - 0.35 * edgeWidth + 0.5 * edgeBlur, mixer);
+  float r2 = smoothstep(0.3 + 0.35 * edgeWidth, 1.0 - 0.35 * edgeWidth + edgeBlur, mixer);
+  vec3 blend2 = mix(color1, color2, r1);
+  float alpha2 = mix(c1.a, c2.a, r1);
+  return vec4(mix(blend2, color3, r2), mix(alpha2, c3.a, r2));
+}
 void main() {
-  // flip to top-down screen space (WebGL's vUv runs bottom-up)
-  vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
-  float aspect = uRes.x / max(uRes.y, 1.0);
-  vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
+  vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+  float t = 0.5 * u_time;
+  float noiseScale = 0.0005 + 0.006 * u_scale;
+  uv -= 0.5;
+  uv *= noiseScale * u_resolution;
+  uv = rotateUv(uv, u_rotation * 0.5 * 3.14159265358979323846);
+  uv /= u_pixelRatio;
+  uv += 0.5;
 
-  // slow drift of the field; the pointer adds a gentle parallax offset
-  float t = uTime * 0.022;
-  vec2 par = (uPointer - 0.5) * 0.12;
-  vec2 q = vec2(p.x * 1.15 + t * 0.30 + par.x,
-                p.y * 1.05 - t * 0.22 + par.y);
+  float n1 = noiseValue(uv + t);
+  float n2 = noiseValue(uv * 2.0 - t);
+  float angle = n1 * TWO_PI;
+  uv.x += 4.0 * u_distortion * n2 * cos(angle);
+  uv.y += 4.0 * u_distortion * n2 * sin(angle);
 
-  float coarse = fbm(q * 0.85);
-  float fine = fbm(q * 2.3 + vec2(6.1, 3.7));
-  float field = coarse * 0.78 + fine * 0.22;
-  float lum = smoothstep(0.10, 0.42, field);
+  float iterations = ceil(clamp(u_swirlIterations, 1.0, 30.0));
+  for (float i = 1.0; i <= iterations; i++) {
+    uv.x += clamp(u_swirl, 0.0, 2.0) / i * cos(t + i * 1.5 * uv.y);
+    uv.y += clamp(u_swirl, 0.0, 2.0) / i * cos(t + i * uv.x);
+  }
 
-  // a soft key glow high and slightly right of centre; the field darkens
-  // away from it so the headline column stays quiet
-  vec2 gc = vec2(0.72 + 0.03 * sin(t * 0.35), 0.22 + 0.02 * cos(t * 0.27));
-  vec2 g = (uv - gc) * vec2(1.35, 1.00);
-  float glow = exp(-dot(g, g) * 2.2);
+  float shape = 0.0;
+  float mixer = 0.0;
+  if (u_shape < 0.5) {
+    vec2 shapeUv = uv * (0.5 + 3.5 * u_shapeScale);
+    shape = 0.5 + 0.5 * sin(shapeUv.x) * cos(shapeUv.y);
+    mixer = shape + 0.48 * sign(u_proportion - 0.5) * pow(abs(u_proportion - 0.5), 0.5);
+  } else if (u_shape < 1.5) {
+    vec2 shapeUv = uv * (0.25 + 3.0 * u_shapeScale);
+    float f = fract(shapeUv.y);
+    shape = smoothstep(0.0, 0.55, f) * smoothstep(1.0, 0.45, f);
+    mixer = shape + 0.48 * sign(u_proportion - 0.5) * pow(abs(u_proportion - 0.5), 0.5);
+  } else {
+    float edge = 1.0 - uv.y - 0.5;
+    edge /= noiseScale * u_resolution.y;
+    edge += 0.5;
+    float shapeScaling = 0.2 * (1.0 - u_shapeScale);
+    shape = smoothstep(0.45 - shapeScaling, 0.55 + shapeScaling, edge + 0.3 * (u_proportion - 0.5));
+    mixer = shape;
+  }
 
-  // deep plum below and to the left, pale silver where the light gathers
-  vec3 plum = vec3(0.320, 0.115, 0.145);
-  vec3 silver = vec3(0.520, 0.510, 0.560);
-  float warm = clamp(glow * 0.95 + lum * 0.55 + (uv.x - 0.45) * 1.60, 0.0, 1.0);
-  vec3 tint = mix(plum, silver, warm);
-
-  float vFall = 0.55 + 0.45 * (1.0 - uv.y);
-  float mask = (0.14 + 0.16 * glow + 0.04 * lum) * vFall;
-  vec3 col = mix(vec3(0.008, 0.007, 0.011), tint, mask);
-
-  // tiled grain: six repeats of the supplied noise tile, drifting slowly
-  float grain = texture(uNoise, fract(uv * vec2(6.0, 6.0) + vec2(t * 0.02, -t * 0.014))).a;
-  grain += texture(uNoise, fract(uv * vec2(13.0, 13.0) - vec2(t * 0.03, t * 0.02))).a * 0.35;
-  col += (grain - 0.012) * 0.55;
-
-  // a broad key light from the upper right gives the field its direction
-  float keyLight = smoothstep(0.05, 0.95, uv.x * 0.5 + (1.0 - uv.y) * 0.5);
-  col *= mix(0.92, 1.06, keyLight);
-
-  // page-edge fades: the frame falls toward black at the very top and bottom
-  float topFade = mix(0.55, 1.0, smoothstep(0.00, 0.20, uv.y));
-  float bottomFade = mix(0.55, 1.0, 1.0 - smoothstep(0.93, 1.00, uv.y));
-  float leftFall = 0.86 + 0.14 * smoothstep(0.02, 0.70, uv.x);
-  col *= topFade * bottomFade * leftFall;
-  col += vec3(0.0025, 0.0025, 0.0035);
-
-  // a held breath of plum low in the frame, never a glow halo
-  float ember = exp(-length(p - vec2(-0.52, 0.55)) * 2.2);
-  col += vec3(0.20, 0.05, 0.07) * ember * 0.10 * (1.0 - topFade * 0.5);
-
-  outColor = vec4(col, 1.0);
+  vec4 color = blendColors(u_color1, u_color2, u_color3, mixer, 1.0 - clamp(u_softness, 0.0, 1.0), 0.01 + 0.01 * u_scale);
+  fragColor = vec4(color.rgb, color.a);
 }
 `;
 
@@ -134,7 +131,7 @@ function createMist() {
     antialias: false,
     depth: false,
     stencil: false,
-    powerPreference: 'high-performance',
+    powerPreference: 'low-power',
   });
 
   if (!gl) {
@@ -169,114 +166,101 @@ function createMist() {
 
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1, -1, 1, -1, -1, 1,
+    -1, 1, 1, -1, 1, 1,
+  ]), gl.STATIC_DRAW);
   const aPosition = gl.getAttribLocation(program, 'aPosition');
   gl.enableVertexAttribArray(aPosition);
   gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0);
 
-  const uRes = gl.getUniformLocation(program, 'uRes');
-  const uTime = gl.getUniformLocation(program, 'uTime');
-  const uPointer = gl.getUniformLocation(program, 'uPointer');
-  const uNoise = gl.getUniformLocation(program, 'uNoise');
-
-  const noiseTex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, noiseTex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
-  gl.uniform1i(uNoise, 0);
-
-  // load the grain tile straight into a WebGL texture
-  const noiseImage = new Image();
-  noiseImage.onload = () => {
-    gl.bindTexture(gl.TEXTURE_2D, noiseTex);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, noiseImage);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.generateMipmap(gl.TEXTURE_2D);
+  const uniform = (name) => gl.getUniformLocation(program, name);
+  const u = {
+    time: uniform('u_time'),
+    pixelRatio: uniform('u_pixelRatio'),
+    resolution: uniform('u_resolution'),
+    scale: uniform('u_scale'),
+    rotation: uniform('u_rotation'),
+    color1: uniform('u_color1'),
+    color2: uniform('u_color2'),
+    color3: uniform('u_color3'),
+    proportion: uniform('u_proportion'),
+    softness: uniform('u_softness'),
+    shape: uniform('u_shape'),
+    shapeScale: uniform('u_shapeScale'),
+    distortion: uniform('u_distortion'),
+    swirl: uniform('u_swirl'),
+    swirlIterations: uniform('u_swirlIterations'),
   };
-  noiseImage.onerror = () => {
-    // keep the placeholder; the shader still reads a near-zero alpha
-  };
-  noiseImage.src = '/noise.png';
 
-  let width = 1;
-  let height = 1;
-  let pointer = { x: 0.5, y: 0.5 };
-  let target = { x: 0.5, y: 0.5 };
-  let raf = 0;
+  // Effective values from the published page's Mist preset.
+  gl.uniform1f(u.scale, 0.48);
+  gl.uniform1f(u.rotation, 0);
+  gl.uniform4f(u.color1, 0, 0, 0, 1);
+  gl.uniform4f(u.color2, 1, 1, 1, 1);
+  gl.uniform4f(u.color3, 0, 0, 0, 1);
+  gl.uniform1f(u.proportion, 0.33);
+  gl.uniform1f(u.softness, 1);
+  gl.uniform1f(u.shape, 2);
+  gl.uniform1f(u.shapeScale, 0.48);
+  gl.uniform1f(u.distortion, 0.08);
+  gl.uniform1f(u.swirl, 0.65);
+  gl.uniform1f(u.swirlIterations, 5);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Framer's cubic-bezier(.65, 0, .88, .77) maps its speed=20 setting to ~0.1315.
+  const speed = reducedMotion ? 0 : 0.1315;
+  let animationTime = -19.583;
+  let lastTime = 0;
+  let frame = 0;
+  let disposed = false;
   let running = false;
-  let last = performance.now();
-  let elapsed = 0;
 
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
-    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
-    if (w === width && h === height) return;
-    width = w;
-    height = h;
-    canvas.width = w;
-    canvas.height = h;
-    canvas.style.width = window.innerWidth + 'px';
-    canvas.style.height = window.innerHeight + 'px';
-    gl.viewport(0, 0, w, h);
-  }
+  function draw(now) {
+    if (disposed) return;
+    if (lastTime && speed) animationTime += (now - lastTime) * speed / 1000;
+    lastTime = now;
 
-  function draw(time) {
-    resize();
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 767 ? 1 : 1.5);
+    const width = Math.max(1, Math.round(canvas.clientWidth * dpr));
+    const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      gl.viewport(0, 0, width, height);
+    }
+
+    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(program);
-    gl.uniform2f(uRes, width, height);
-    gl.uniform1f(uTime, time);
-    gl.uniform2f(uPointer, pointer.x, pointer.y);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
+    gl.uniform1f(u.time, animationTime);
+    gl.uniform1f(u.pixelRatio, dpr);
+    gl.uniform2f(u.resolution, width, height);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-  function loop(now) {
-    if (!running) return;
-    raf = requestAnimationFrame(loop);
-    const dt = Math.min(64, now - last);
-    last = now;
-    elapsed += dt;
-    pointer.x = lerp(pointer.x, target.x, 1 - Math.pow(0.94, dt / 16.67));
-    pointer.y = lerp(pointer.y, target.y, 1 - Math.pow(0.94, dt / 16.67));
-    draw(elapsed);
+    if (!reducedMotion && running) frame = requestAnimationFrame(draw);
   }
 
   function start() {
-    if (running) return;
+    if (disposed || running) return;
     running = true;
-    last = performance.now();
-    raf = requestAnimationFrame(loop);
+    lastTime = 0;
+    frame = requestAnimationFrame(draw);
   }
 
   function stop() {
     running = false;
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(frame);
   }
-
-  window.addEventListener('pointermove', (e) => {
-    target.set(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
-  }, { passive: true });
 
   if ('ResizeObserver' in window) {
-    new ResizeObserver(() => resize()).observe(document.documentElement);
+    const observer = new ResizeObserver(() => {
+      if (!disposed) draw(performance.now());
+    });
+    observer.observe(canvas);
   }
 
-  resize();
-  draw(0);
-
-  if (prefersReduced) {
-    return { start, stop };
-  }
-
-  start();
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else start();
-  });
+  draw(performance.now());
+  if (!reducedMotion) start();
 
   return { start, stop };
 }
