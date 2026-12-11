@@ -1,0 +1,8 @@
+{
+  "retention": 88,
+  "fiverr": 4.9,
+  "upwork": 100,
+  "retentionLabel": "Average audience retained until the CTA",
+  "fiverrLabel": "Fiverr rating across 30+ reviews",
+  "upworkLabel": "Upwork Job Success Score"
+}
