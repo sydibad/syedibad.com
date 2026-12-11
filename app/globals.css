@@ -3072,3 +3072,32 @@ noscript .reveal {
   border-bottom: 1px solid rgba(234, 233, 239, 0.07);
   color: var(--silver);
 }
+
+.work-link {
+  display: block;
+  color: inherit;
+}
+
+.work-link .work-card {
+  height: 100%;
+}
+
+.work-open {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(234, 233, 239, 0.28);
+  background: rgba(4, 4, 4, 0.55);
+  color: var(--silver);
+  font-size: 14px;
+  transition: background 0.3s var(--ease);
+}
+
+.work-link:hover .work-open {
+  background: rgba(234, 233, 239, 0.18);
+}

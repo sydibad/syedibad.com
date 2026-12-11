@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import BookingLink from "./BookingLink";
 
 const NAV = [
+  { href: "#work", label: "Work" },
   { href: "#services", label: "Services" },
   { href: "#philosophy", label: "Approach" },
   { href: "#results", label: "Results" },
