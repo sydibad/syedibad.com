@@ -1,7 +1,3 @@
-"use client";
-
-import { BookingModal, useBookingModal } from "./BookingModal";
-
 type Props = {
   href?: string;
   className?: string;
@@ -10,24 +6,10 @@ type Props = {
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 };
 
-export default function BookingLink({ href, className, children, ariaLabel, onClick }: Props) {
-  const { open, openModal, closeModal, closeRef } = useBookingModal();
+export default function BookingLink({ href = "#book", className, children, ariaLabel, onClick }: Props) {
   return (
-    <>
-      <a
-        className={className}
-        href={href}
-        onClick={(event) => {
-          onClick?.(event);
-          if (event.defaultPrevented || !href) return;
-          event.preventDefault();
-          openModal(event);
-        }}
-        aria-label={ariaLabel}
-      >
-        {children}
-      </a>
-      <BookingModal open={open} closeModal={closeModal} closeRef={closeRef} />
-    </>
+    <a className={className} href={href} aria-label={ariaLabel} onClick={onClick}>
+      {children}
+    </a>
   );
 }

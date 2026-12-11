@@ -19,8 +19,8 @@ export default function Work() {
       <div className="wrap">
         <div className="section-head reveal">
           <p className="eyebrow">Selected work</p>
-          <h2 id="work-title">Three kinds of edit, one standard.</h2>
-          <p className="section-lede">A quick look at how the same retention-first approach translates across formats.</p>
+          <h2 id="work-title">A few recent cuts.</h2>
+          <p className="section-lede">Across all three formats, the same attention goes to structure, pacing and the moment the viewer decides to stay.</p>
         </div>
         <div className="work-grid">
           {work.map((item, index) => {

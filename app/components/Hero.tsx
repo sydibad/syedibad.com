@@ -7,7 +7,7 @@ export default function Hero() {
     <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <p className="eyebrow">Video editor &amp; content strategist</p>
+          <p className="eyebrow eyebrow-chip"><span className="eyebrow-dot" aria-hidden="true" />Video editor &amp; content strategist</p>
           <h1 id="hero-title" className="reveal" style={{ "--d": "80ms" } as CSSProperties}>
             I edit videos people watch to the end.
           </h1>
