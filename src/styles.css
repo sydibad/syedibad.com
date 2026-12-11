@@ -1539,12 +1539,13 @@ noscript .reveal {
   }
 
   .hero {
-    padding: 72px 0 56px;
+    padding: 60px 0 48px;
   }
 
   .hero h1 {
-    margin-top: 22px;
-    font-size: clamp(42px, 12.5vw, 56px);
+    margin-top: 20px;
+    font-size: clamp(40px, 11vw, 52px);
+    line-height: 1.01;
   }
 
   .hero-lede {
@@ -1566,8 +1567,8 @@ noscript .reveal {
   }
 
   .hero-visual {
-    min-height: 340px;
-    aspect-ratio: 0.96 / 1;
+    min-height: 300px;
+    aspect-ratio: 1.02 / 1;
   }
 
   .hero-caption {
