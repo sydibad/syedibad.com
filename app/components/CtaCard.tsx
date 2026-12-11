@@ -123,10 +123,8 @@ export default function CtaCard() {
                     <select name="service" value={form.service} onChange={update("service")}>
                       <option value="">Select a service</option>
                       <option>Long-form editing</option>
-                      <option>Shorts and Reels</option>
+                      <option>Short-form edits</option>
                       <option>Podcast editing</option>
-                      <option>Motion and animation</option>
-                      <option>Strategy and creative direction</option>
                       <option>Not sure yet</option>
                     </select>
                   </label>

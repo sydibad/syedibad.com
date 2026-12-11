@@ -1,26 +1,26 @@
-import Gauge from "./Gauge";
+import BrandMark, { siFiverr, siUpwork } from "./BrandMarks";
+import ResultChart from "./ResultChart";
 
 const RESULTS = [
   {
-    value: 88,
-    display: "88",
+    chart: "retention" as const,
+    value: "88",
     unit: "%",
     label: "Average audience retained until the CTA",
   },
   {
-    value: 4.9,
-    max: 5,
-    display: "4.9",
+    chart: "rating" as const,
+    value: "4.9",
     unit: "/5",
     label: "Average rating across 30+ client reviews",
-    note: "Fiverr",
+    brand: "Fiverr" as const,
   },
   {
-    value: 100,
-    display: "100",
+    chart: "success" as const,
+    value: "100",
     unit: "%",
     label: "Job Success Score",
-    note: "Upwork",
+    brand: "Upwork" as const,
   },
 ];
 
@@ -36,16 +36,24 @@ export default function Results() {
           </p>
         </div>
         <div className="results-grid">
-          {RESULTS.map((result) => (
-            <article className="result-card reveal" key={result.label}>
-              <Gauge
-                value={result.value}
-                max={result.max}
-                display={result.display}
-                unit={result.unit}
-                label={result.label}
-              />
-              {result.note ? <p className="result-brand">{result.note}</p> : null}
+          {RESULTS.map((result, index) => (
+            <article className="result-card reveal" key={result.label} style={{ "--d": `${index * 90}ms` } as React.CSSProperties}>
+              <div className="result-chart">
+                <ResultChart variant={result.chart} />
+              </div>
+              <div className="result-copy">
+                <div className="result-value">
+                  {result.value}
+                  <span className="result-unit">{result.unit}</span>
+                </div>
+                <p className="result-label">{result.label}</p>
+                {result.brand ? (
+                  <p className="result-source">
+                    <BrandMark icon={result.brand === "Fiverr" ? siFiverr : siUpwork} size={18} />
+                    {result.brand}
+                  </p>
+                ) : null}
+              </div>
             </article>
           ))}
         </div>

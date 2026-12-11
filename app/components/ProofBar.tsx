@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import BrandMark, { siFiverr, siUpwork } from "./BrandMarks";
 
 const ITEMS = [
   { value: 88, suffix: "%", label: "Average audience retained until the CTA", brand: null },
-  { value: 4.9, suffix: "★", label: "Average rating across 30+ client reviews", brand: "Fiverr", decimals: 1 },
-  { value: 100, suffix: "%", label: "Job Success Score", brand: "Upwork" },
+  { value: 4.9, suffix: "★", label: "Average rating across 30+ client reviews", brand: "Fiverr" as const, decimals: 1 },
+  { value: 100, suffix: "%", label: "Job Success Score", brand: "Upwork" as const },
 ];
 
 export default function ProofBar() {
@@ -50,7 +51,12 @@ export default function ProofBar() {
                 <span className="proof-suffix">{item.suffix}</span>
               </div>
               <p className="proof-label">{item.label}</p>
-              {item.brand ? <span className="proof-brand"><span className="brand-mark">{item.brand[0]}</span>{item.brand}</span> : null}
+              {item.brand ? (
+                <span className="proof-brand">
+                  <BrandMark icon={item.brand === "Fiverr" ? siFiverr : siUpwork} size={18} />
+                  {item.brand}
+                </span>
+              ) : null}
             </div>
           ))}
         </div>

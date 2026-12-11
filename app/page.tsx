@@ -8,6 +8,7 @@ import Results from "./components/Results";
 import HowItWorks from "./components/HowItWorks";
 import Testimonials from "./components/Testimonials";
 import CtaCard from "./components/CtaCard";
+import BookingSection from "./components/BookingSection";
 import ReelityMoment from "./components/ReelityMoment";
 import Faq from "./components/Faq";
 import Footer from "./components/Footer";
@@ -27,6 +28,7 @@ export default function HomePage() {
         <HowItWorks />
         <Testimonials />
         <CtaCard />
+        <BookingSection />
         <ReelityMoment />
         <Faq />
       </main>
