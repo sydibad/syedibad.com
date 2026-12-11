@@ -194,7 +194,7 @@ img {
   pointer-events: none;
   background:
     linear-gradient(180deg, rgba(4, 4, 4, 0.72) 0%, rgba(4, 4, 4, 0) 18%, rgba(4, 4, 4, 0) 76%, rgba(4, 4, 4, 0.34) 100%),
-    linear-gradient(90deg, rgba(4, 4, 4, 0.94) 0%, rgba(4, 4, 4, 0.88) 20%, rgba(4, 4, 4, 0.78) 40%, rgba(4, 4, 4, 0.64) 55%, rgba(4, 4, 4, 0.38) 70%, rgba(4, 4, 4, 0.10) 85%, rgba(4, 4, 4, 0.05) 100%);
+    linear-gradient(90deg, rgba(4, 4, 4, 0.94) 0%, rgba(4, 4, 4, 0.88) 20%, rgba(4, 4, 4, 0.78) 40%, rgba(4, 4, 4, 0.64) 55%, rgba(4, 4, 4, 0.30) 70%, rgba(4, 4, 4, 0.08) 85%, rgba(4, 4, 4, 0.02) 100%);
 }
 
 .mist-fade,
