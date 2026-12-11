@@ -388,6 +388,7 @@ img {
   margin-top: 18px;
   border-top: 0;
   justify-content: center;
+  color: var(--ink);
 }
 
 /* --------------------------------------------------------------------------
@@ -420,14 +421,15 @@ img {
 }
 
 .btn-primary {
-  background: var(--maroon);
-  border-color: var(--maroon);
-  color: #fff;
+  background: var(--silver);
+  border-color: var(--silver);
+  color: var(--ink);
 }
 
 .btn-primary:hover {
-  background: var(--maroon-hi);
-  border-color: var(--maroon-hi);
+  background: #ffffff;
+  border-color: #ffffff;
+  box-shadow: 0 10px 30px rgba(234, 233, 239, 0.14);
 }
 
 .btn-ghost {

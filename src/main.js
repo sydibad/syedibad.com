@@ -196,9 +196,11 @@ function createMist() {
   // Effective values from the published page's Mist preset.
   gl.uniform1f(u.scale, 0.48);
   gl.uniform1f(u.rotation, 0);
-  gl.uniform4f(u.color1, 0, 0, 0, 1);
-  gl.uniform4f(u.color2, 1, 1, 1, 1);
-  gl.uniform4f(u.color3, 0, 0, 0, 1);
+  // black → maroon → black: the mist reads as a deep red glow rather
+  // than the sign-in page's neutral white
+  gl.uniform4f(u.color1, 0.085, 0.028, 0.040, 1);
+  gl.uniform4f(u.color2, 0.860, 0.320, 0.380, 1);
+  gl.uniform4f(u.color3, 0.080, 0.025, 0.036, 1);
   gl.uniform1f(u.proportion, 0.33);
   gl.uniform1f(u.softness, 1);
   gl.uniform1f(u.shape, 2);
